@@ -1,0 +1,6 @@
+{
+  "merchantId": "REPLACE_WITH_YOUR_OKPAY_MERCHANT_ID",
+  "apiKey": "REPLACE_WITH_YOUR_OKPAY_API_KEY",
+  "webhookSecret": "REPLACE_WITH_YOUR_OKPAY_WEBHOOK_SECRET",
+  "callbackUrl": "https://your-domain.example.com/okpay/callback"
+}
