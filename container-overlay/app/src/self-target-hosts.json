@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "ipv4Hosts": [
+    "172.18.0.1",
+    "172.19.0.1",
+    "169.254.169.254"
+  ],
+  "ipv4Cidrs": [
+    "172.17.0.0/16",
+    "172.18.0.0/16",
+    "172.19.0.0/24",
+    "172.20.0.0/16",
+    "169.254.0.0/16"
+  ],
+  "hostnames": [
+    "host.docker.internal",
+    "gateway.docker.internal",
+    "metadata.google.internal",
+    "metadata.goog"
+  ],
+  "handles": [
+    "your_bot"
+  ]
+}
