@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "input_path": "/user/workspace/input.bin",
+  "max_request_bytes": 65536,
+  "max_operations": 32,
+  "types": {
+    "selector": {"type": "string", "minLength": 1, "maxLength": 512},
+    "pattern": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "cursor": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "detail": {"type": "string", "enum": ["summary", "complete"]},
+    "direction": {"type": "string", "enum": ["incoming", "outgoing"]},
+    "literal": {"type": "string", "enum": ["literal"]},
+    "boolean": {"type": "boolean"},
+    "read_length": {"type": "integer", "minimum": 1, "maximum": 65536},
+    "search_limit": {"type": "integer", "minimum": 1, "maximum": 1000}
+  },
+  "tools": {
+    "binary_session": {"required": [], "properties": {"detail": "detail"}},
+    "list_documents": {"required": [], "properties": {}},
+    "list_segments": {"required": [], "properties": {}},
+    "list_procedures": {"required": [], "properties": {"detail": "detail"}},
+    "list_strings": {"required": [], "properties": {"address": "selector", "detail": "detail"}},
+    "search_strings": {"required": ["pattern"], "properties": {"pattern": "pattern", "mode": "literal", "case_sensitive": "boolean", "detail": "detail"}},
+    "procedure_address": {"required": ["procedure"], "properties": {"procedure": "selector", "detail": "detail"}},
+    "procedure_pseudo_code": {"required": ["procedure"], "properties": {"procedure": "selector", "detail": "detail"}},
+    "procedure_callees": {"required": ["procedure"], "properties": {"procedure": "selector", "detail": "detail"}},
+    "procedure_callers": {"required": ["procedure"], "properties": {"procedure": "selector", "detail": "detail"}},
+    "procedure_info": {"required": ["procedure"], "properties": {"procedure": "selector"}},
+    "procedure_assembly": {"required": ["procedure"], "properties": {"procedure": "selector"}},
+    "procedure_references": {"required": ["procedure"], "properties": {"procedure": "selector", "direction": "direction", "detail": "detail"}},
+    "analyze_function": {"required": ["procedure"], "properties": {"procedure": "selector", "detail": "detail"}},
+    "inspect_native_api": {"required": ["procedure"], "properties": {"procedure": "selector"}},
+    "inspect_native_load_image": {"required": [], "properties": {"detail": "detail"}},
+    "inspect_native_instruction": {"required": ["address"], "properties": {"address": "selector"}},
+    "xrefs": {"required": ["address"], "properties": {"address": "selector"}},
+    "read_bytes": {"required": ["address"], "properties": {"address": "selector", "length": "read_length"}},
+    "search_bytes": {"required": ["pattern"], "properties": {"pattern": "pattern", "mask": "pattern", "start": "selector", "end": "selector", "limit": "search_limit", "cursor": "cursor"}}
+  }
+}
