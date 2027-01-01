@@ -1,0 +1,29 @@
+{
+  "errorMessageOverrides": {},
+  "errorMessageSuffixes": {},
+  "features": {
+    "quickActionsBar": true,
+    "rescueButtons": true,
+    "voiceInput": true,
+    "imageGen": true,
+    "ttsOutput": true,
+    "scheduler": true,
+    "thinkingSwitcher": true,
+    "multiSession": true,
+    "persistentMemory": true,
+    "workspaceFiles": true,
+    "exportDoc": true
+  },
+  "allowedModels": [],
+  "fallbackModels": [
+    "deepseek-chat",
+    "gpt-4o-mini"
+  ],
+  "mediaCosts": {
+    "drawRawTokens": 90910,
+    "ttsRawTokens": 18182,
+    "sttRawTokens": 2728,
+    "dailyFreeDraws": 2
+  },
+  "noticeBanner": ""
+}
