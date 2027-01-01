@@ -1,0 +1,196 @@
+# This profile is allowed only inside one unprivileged Docker container per user.
+# No host bot token, upstream model key or ledger is mounted here.
+# DSH registers the custom persona in its replace slot; the host resolves private text in that slot.
+- id: sdk-jsonrpc-server
+  disabled: true
+- insert:
+    - id: telegram-workspace-jail
+      name: ../src/telegram-workspace-jail.js
+    - id: telegram-target-guard
+      name: ../src/telegram-target-guard.js
+    - id: telegram-stream-jsonrpc-server
+      name: ../src/telegram-stream-bridge.js
+      inject: [sdkAppStartup, loader]
+      config:
+        maxTokensAsSuccess: !!js "process.env.DSH_MAX_TOKENS_AS_SUCCESS === undefined ? true : JSON.parse(process.env.DSH_MAX_TOKENS_AS_SUCCESS)"
+        minIntervalMs: 500
+        maxTextChars: 48000
+        maxUpdates: 128
+    - id: telegram-public-web-search
+      name: ../src/telegram-public-web-search.js
+    - id: telegram-skill-autoload
+      name: ../src/telegram-skill-autoload.js
+    - id: telegram-artex-tools
+      name: ../src/telegram-artex-tools.js
+    - id: telegram-rea-budget
+      name: ../src/telegram-rea-budget.js
+    - id: telegram-security-tools
+      name: ../src/telegram-security-tools.js
+    - id: telegram-artifact-tools
+      name: ../src/telegram-artifact-tools.js
+    - id: telegram-memory-tools
+      name: ../src/telegram-memory-tools.js
+    - id: dsh-prompt-custom
+      name: ../src/dsh-prompt-custom.js
+    - id: browser-use
+      name: ../node_modules/@deepseek-ai/dsh-browser-use/lib/index.js
+    - id: telegram-playwright-browser
+      name: ../src/telegram-playwright-browser.js
+      config:
+        executablePath: /usr/local/bin/deepseeknb-chromium
+        toolCallTimeoutMs: 90000
+    - id: telegram-ondemand-tools
+      name: ../src/telegram-ondemand-tools.js
+    - id: telegram-smart-agent
+      name: ../src/telegram-smart-agent.js
+      config:
+        maxConcurrentSubagents: 2
+- id: skill-office
+  disabled: false
+  name: '@deepseek-ai/dsh-skill-office'
+  config: {}
+- id: sandbox-policy
+  config:
+    mode: workspace-write
+    workspaceRoot: /user/workspace
+- id: approval
+  config:
+    policy: never
+- id: permission
+  config:
+    defaultPreset: isolated-tools
+    presets:
+      isolated-tools:
+        sandbox: workspace-write
+        approval: never
+        name: Isolated tools
+        description: Tools run only inside this user's restricted container.
+- id: plan-mode
+  disabled: false
+- id: tool-bash
+  disabled: false
+- id: bash-sandbox
+  disabled: false
+  config:
+    timeoutMs: 120000
+- id: tool-pwsh
+  disabled: true
+- id: pwsh-sandbox
+  disabled: true
+- id: tool-jobs
+  disabled: false
+- id: tool-fs
+  disabled: false
+- id: tool-fs-search
+  disabled: false
+  config:
+    sampleOverCapGlobResults: false
+- id: tool-skill
+  disabled: false
+- id: tool-subagent-control
+  disabled: false
+- id: tool-subagent-list-agents
+  disabled: false
+- id: tool-subagent
+  disabled: false
+  config:
+    provider: spawn
+    toolName: subagent
+- id: tool-subagent-fork
+  disabled: false
+  config:
+    provider: fork
+    toolName: subagent_fork
+- id: tool-workflow
+  disabled: false
+- id: tool-todo
+  disabled: false
+  config:
+    allowParallelInProgress: true
+- id: tool-goal
+  disabled: false
+- id: tool-ralph
+  disabled: false
+  config:
+    subagentProvider: spawn
+    maxRounds: 64
+- id: web
+  config:
+    searchProvider: telegram-public-html
+    fetchProvider: http
+- id: web-fetch-http
+  config:
+    maxResponseBytes: 8000000
+    maxBodyChars: 65000
+    timeoutMs: 30000
+    maxRedirects: 8
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+- id: web-search-deepseek
+  disabled: true
+- id: tool-web
+  disabled: false
+  config:
+    search: true
+    fetch: true
+    searchMaxQueries: 4
+    searchMaxResults: 8
+    searchTimeoutMs: 30000
+    fetchTimeoutMs: 30000
+- id: mcp-resources
+  disabled: false
+- id: session-telemetry-otel
+  disabled: true
+- id: spill-policy
+  config:
+    maxInlineTokens: 3072
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      telegram-openai:
+        displayName: Telegram OpenAI-compatible relay
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          retryableCodes: [RATE_LIMIT, SERVER]
+        api: openai-completions
+        baseURL: !!js "process.env.TELEGRAM_LLM_BASE_URL ?? 'http://host.docker.internal:24081/v1'"
+        apiKeyEnv: TELEGRAM_LLM_API_KEY
+        reasoning: max
+        requestImageMaxBytes: 786432
+        maxRequestImageBytes: 2097152
+        compat:
+          supportsDeveloperRole: false
+          supportsReasoningEffort: true
+        models:
+          - id: !!js "process.env.TELEGRAM_LLM_MODEL ?? ''"
+            name: Telegram configured model
+            input: [text, image]
+            contextWindow: !!js "Number(process.env.TELEGRAM_LLM_CONTEXT_WINDOW ?? 128000)"
+            maxTokens: !!js "Number(process.env.TELEGRAM_LLM_MAX_TOKENS ?? 4096)"
+            reasoningEfforts:
+              max: max
+
+- id: skill-filesystem
+  config:
+    watch: false
+    customSkillDirs:
+      - /opt/deepseeknb-skills/skills
+      - /opt/artex/skills
+
+# Allow explicit long REA PTC calls while retaining ordinary default budgets.
+- id: ptc-runtime-node
+  config:
+    maxTimeoutMs: 960000
+
+- id: compaction-basic
+  name: "@deepseek-ai/dsh-compaction-basic"
+  disabled: true
+- insert:
+    - id: telegram-input-bounded-compaction
+      name: ../src/dsh-input-bounded-compaction.mjs
+      config:
+        thresholdRatio: 0.7
+        headroomTokens: 32768
+        maxTokens: 32768
+        compactionRetries: 8
