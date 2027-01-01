@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "openai-main",
+      "label": "Primary OpenAI-Compatible Gateway",
+      "baseUrl": "https://api.example.com/v1",
+      "apiKey": "sk-REPLACE_WITH_YOUR_PRIMARY_API_KEY",
+      "defaultModel": "deepseek-chat"
+    },
+    {
+      "id": "backup-gateway",
+      "label": "Backup Local/Remote Gateway",
+      "baseUrl": "http://127.0.0.1:8788/v1",
+      "apiKey": "sk-REPLACE_WITH_YOUR_BACKUP_API_KEY",
+      "defaultModel": "gpt-4o-mini"
+    }
+  ]
+}
