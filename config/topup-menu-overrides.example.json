@@ -1,0 +1,7 @@
+{
+  "contactUrl": "https://t.me/your_support",
+  "rmbShopUrl": "https://your-shop.example.com",
+  "hideOkpay": false,
+  "hideUsdt": false,
+  "hideRmb": false
+}
