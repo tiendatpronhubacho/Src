@@ -1,0 +1,36 @@
+FROM node:24-bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH=/opt/python/bin:/usr/local/bin:/usr/bin:/bin \
+    HOME=/user \
+    TZ=Asia/Shanghai
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash ca-certificates curl wget git ripgrep jq file unzip zip procps \
+    python3 python3-venv python3-pip build-essential \
+    chromium libreoffice pandoc fonts-noto-cjk fonts-liberation \
+    poppler-utils tesseract-ocr tesseract-ocr-chi-sim ffmpeg \
+    nmap netcat-openbsd openssl dnsutils iproute2 sqlite3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/python \
+    && /opt/python/bin/pip install --no-cache-dir \
+    requests httpx aiohttp beautifulsoup4 lxml pillow pytesseract \
+    pypdf pdfplumber pymupdf reportlab python-docx openpyxl python-pptx \
+    matplotlib numpy pandas yt-dlp
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY node_modules ./node_modules
+COPY src ./src
+COPY config ./config
+
+# 依赖与程序不可写；只有运行时分配的 /user 和 /tmp 可以写入。
+RUN chmod -R a-w /app /opt/python && mkdir /user
+
+# Keep automatic numerical-library worker pools modest; tasks may override these defaults.
+ENV OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 BLIS_NUM_THREADS=2 NUMEXPR_NUM_THREADS=2
+
+# Bound Python CPU process pools without changing task concurrency or CPU affinity.
+COPY deployment/python-worker-sitecustomize.py /etc/python3.11/sitecustomize.py
