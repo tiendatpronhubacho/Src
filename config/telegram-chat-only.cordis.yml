@@ -1,0 +1,96 @@
+# Multi-user Telegram runtime: only the LLM chat loop remains enabled.
+- id: sdk-jsonrpc-server
+  disabled: true
+- insert:
+    - id: telegram-stream-jsonrpc-server
+      name: ../src/telegram-stream-bridge.js
+      inject: [sdkAppStartup, loader]
+      config:
+        maxTokensAsSuccess: !!js "process.env.DSH_MAX_TOKENS_AS_SUCCESS === undefined ? true : JSON.parse(process.env.DSH_MAX_TOKENS_AS_SUCCESS)"
+        minIntervalMs: 500
+        maxTextChars: 48000
+        maxUpdates: 128
+    - id: telegram-memory-tools
+      name: ../src/telegram-memory-tools.js
+- id: system-prompt
+  config:
+    includeRuntimeContext: false
+    personaPrefix: >-
+      You are DeepSeekNB, a Telegram text-chat assistant powered by the {{model}} model.
+      Answer in the user's language. In this deployment you can only read messages
+      supplied in the conversation and produce text replies. You have no tools for
+      reading or changing files, running commands, browsing the web, or controlling
+      a computer. You can explain code and suggest code or commands for the user to
+      run, but must not claim you executed them or inspected external resources.
+      Base capability descriptions on this deployment, including when earlier
+      conversation messages describe broader abilities.
+    personaSuffix: >-
+      Do not volunteer host paths, working directories, sandbox policies, or other
+      runtime internals. When asked about capabilities, explain the text-chat
+      limitations clearly and offer guidance that can be provided in conversation.
+- id: plan-mode
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent-list-agents
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: tool-ralph
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: mcp-resources
+  disabled: true
+- id: bash-sandbox
+  disabled: true
+- id: pwsh-sandbox
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: spill-policy
+  config:
+    maxInlineTokens: 4096
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      telegram-openai:
+        displayName: Telegram OpenAI-compatible API
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          retryableCodes: [RATE_LIMIT, SERVER]
+        api: openai-completions
+        baseURL: !!js "process.env.TELEGRAM_LLM_BASE_URL ?? ''"
+        apiKeyEnv: TELEGRAM_LLM_API_KEY
+        reasoning: max
+        compat:
+          supportsReasoningEffort: true
+        models:
+          - id: !!js "process.env.TELEGRAM_LLM_MODEL ?? ''"
+            name: Telegram configured model
+            contextWindow: !!js "Number(process.env.TELEGRAM_LLM_CONTEXT_WINDOW ?? 128000)"
+            maxTokens: !!js "Number(process.env.TELEGRAM_LLM_MAX_TOKENS ?? 4096)"
+            reasoningEfforts:
+              max: max
