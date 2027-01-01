@@ -1,0 +1,10 @@
+FROM deepseeknb-tools:20261009
+COPY src /app/src
+COPY config /app/config
+RUN chmod -R a-w /app/src /app/config
+
+# Keep automatic numerical-library worker pools modest; tasks may override these defaults.
+ENV OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 BLIS_NUM_THREADS=2 NUMEXPR_NUM_THREADS=2
+
+# Bound Python CPU process pools without changing task concurrency or CPU affinity.
+COPY deployment/python-worker-sitecustomize.py /etc/python3.11/sitecustomize.py
