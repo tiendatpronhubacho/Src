@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "skills": [
+    {
+      "owner": "grilling",
+      "provider": "filesystem",
+      "resourceBase": "/opt/deepseeknb-skills/skills/grilling",
+      "contentSha256": "7f66588f7cccb650214b5a1b133b863c309398d131b807e1d0ec8f0523a1ceda",
+      "modules": []
+    },
+    {
+      "owner": "office-docx",
+      "provider": "dsh-office",
+      "resourceBase": "/app/node_modules/@deepseek-ai/dsh-skill-office/assets/office-docx",
+      "contentSha256": "649850a08e2df34e143369ca8b3cdddcc3e189d06c30b05abf30c41f399a1ffc",
+      "modules": []
+    },
+    {
+      "owner": "office-pptx",
+      "provider": "dsh-office",
+      "resourceBase": "/app/node_modules/@deepseek-ai/dsh-skill-office/assets/office-pptx",
+      "contentSha256": "370b977c01df1c6e52a72be5a0dc58b61e1e685006eac18fe61de65e27c520dd",
+      "modules": []
+    },
+    {
+      "owner": "office-xlsx",
+      "provider": "dsh-office",
+      "resourceBase": "/app/node_modules/@deepseek-ai/dsh-skill-office/assets/office-xlsx",
+      "contentSha256": "bf175c3af96138c476f5d7a5a8a4f7a657a296a058690a34872daac7f890101b",
+      "modules": []
+    }
+  ]
+}
